@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShipCheck (SantaAudit) — 60s Pre-Launch AI Audit for Builders</title>
+    <meta
+      name="description"
+      content="Paste any website URL or GitHub repo for a 60-second pre-launch audit across reachability, SEO/OG previews, security hygiene, and UX — plus a shareable Naughty or Nice launch card."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ShipCheck — 60s Pre-Launch AI Audit" />
+    <meta
+      property="og:description"
+      content="Catch broken OG tags, leaked keys, dead links, and README gaps before posting on Hacker News or Reddit."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">🎄</span>
+          <div>
+            <span class="brand-name">ShipCheck</span>
+            <span class="brand-tag">SantaAudit v0.2</span>
+          </div>
+        </div>
+        <div class="topbar-meta">
+          <span class="pill pill-gold">Merry Shipmas</span>
+          <span class="pill" id="liveStatsPill">Loading live stats…</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <p class="eyebrow">ZERO LOGIN · 60-SECOND PRE-LAUNCH CHECK</p>
+        <h1>Don't ship broken OG tags or leaked keys on launch day.</h1>
+        <p class="subtitle">
+          Paste any public website URL or GitHub <code>owner/repo</code>. Get a real 4-pillar audit, copy-paste fix snippets,
+          an AI Santa launch verdict, and a shareable Naughty-or-Nice card.
+        </p>
+
+        <form id="auditForm" class="audit-form" novalidate>
+          <label class="sr-only" for="targetInput">Website URL or GitHub owner/repo</label>
+          <input
+            id="targetInput"
+            name="target"
+            type="text"
+            placeholder="https://your-app.com or owner/repo"
+            autocomplete="off"
+            required
+          />
+          <button id="submitBtn" type="submit">Run Audit</button>
+        </form>
+
+        <div class="demo-row">
+          <span class="demo-label">Try instant demo:</span>
+          <button type="button" class="demo-btn" data-target="https://example.com">example.com</button>
+          <button type="button" class="demo-btn" data-target="vercel/next.js">vercel/next.js</button>
+          <button type="button" class="demo-btn" data-target="fetchai/uAgents">fetchai/uAgents</button>
+        </div>
+
+        <div id="statusBanner" class="status-banner hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <section id="resultsSection" class="results hidden" aria-live="polite">
+        <div class="summary-grid">
+          <div class="card score-card">
+            <div class="score-header">
+              <div>
+                <p class="label-muted" id="resultTypeLabel">WEBSITE AUDIT</p>
+                <h2 id="resultTargetTitle" class="target-title"></h2>
+              </div>
+              <span id="tierBadge" class="tier-badge"></span>
+            </div>
+
+            <div class="score-main">
+              <div class="score-number-wrap">
+                <span id="scoreNumber" class="score-number">0</span>
+                <span class="score-denom">/100</span>
+              </div>
+              <div class="verdict-box">
+                <div class="verdict-meta">
+                  <span class="label-muted">SANTA VERDICT</span>
+                  <span id="providerTag" class="provider-tag"></span>
+                </div>
+                <p id="verdictText" class="verdict-text"></p>
+              </div>
+            </div>
+
+            <div id="pillarsGrid" class="pillars-grid"></div>
+          </div>
+
+          <div class="card share-card">
+            <div class="share-header">
+              <h3>Naughty or Nice Launch Card</h3>
+              <div class="share-actions">
+                <button type="button" id="downloadPngBtn" class="btn-secondary">Download PNG</button>
+                <button type="button" id="copyPostBtn" class="btn-gold">Copy Launch Post</button>
+              </div>
+            </div>
+            <div id="svgPreviewBox" class="svg-preview-box"></div>
+            <p id="launchHookPreview" class="hook-preview"></p>
+          </div>
+        </div>
+
+        <div id="socialSimulatorCard" class="card social-sim-card hidden">
+          <div class="share-header">
+            <div>
+              <h3>Live Social Share Preview</h3>
+              <p class="label-muted">How your link actually renders when posted on launch day</p>
+            </div>
+            <div class="platform-tabs" role="tablist" aria-label="Social platform preview">
+              <button type="button" class="tab-btn active" data-platform="x">X / Twitter</button>
+              <button type="button" class="tab-btn" data-platform="reddit">Reddit</button>
+              <button type="button" class="tab-btn" data-platform="discord">Discord</button>
+            </div>
+          </div>
+          <div id="socialWarnings" class="social-warnings"></div>
+          <div id="socialPreviewStage" class="social-preview-stage"></div>
+        </div>
+
+        <div class="details-grid">
+          <div class="card checks-card">
+            <div class="section-head">
+              <h3>Audit Checklist</h3>
+              <span id="checksSummary" class="label-muted"></span>
+            </div>
+            <div id="checksList" class="checks-list"></div>
+          </div>
+
+          <div class="card snippets-card">
+            <div class="section-head">
+              <h3>Ready-to-Ship Fixes &amp; Artifacts</h3>
+              <span class="label-muted">Copy into your repo</span>
+            </div>
+            <div class="artifact-actions">
+              <button type="button" id="copyHeadPatchBtn" class="btn-gold">Copy &lt;head&gt; Patch</button>
+              <button type="button" id="copyIssueBtn" class="btn-secondary">Copy GitHub Launch Issue</button>
+            </div>
+            <div id="snippetsList" class="snippets-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="info-strip">
+        <div class="card info-box">
+          <h3>Hire ShipCheck on Fetch.ai ASI:One</h3>
+          <p>
+            ShipCheck also runs as an official <code>uagents</code> Chat Protocol agent on Fetch.ai Agentverse. Ask it in natural language:
+            <em>"Audit https://myproduct.com before I post on Show HN"</em>.
+          </p>
+        </div>
+        <div class="card info-box">
+          <h3>Shipped Changelog &amp; Open Models</h3>
+          <p>
+            <strong>v0.2.0:</strong> Deep same-origin JS bundle secret scanner, live X/Reddit/Discord share preview simulator,
+            auto-generated <code>&lt;head&gt;</code> patch + GitHub Issue checklist, Nebius open-model verdict, and multi-turn ASI:One agent.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>ShipCheck (SantaAudit) · Built for Merry Shipmas 2026</span>
+        <span>Zero login · No private keys · Free open-source tooling</span>
+      </div>
+    </footer>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
