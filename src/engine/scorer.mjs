@@ -109,8 +109,21 @@ export function scoreAuditChecks(checks) {
   const hasSecretLeak = checks.some((c) => secretCheckIds.has(c.id) && c.status === 'fail');
 
   let score = Math.round(weightedTotal);
+  const scoreCaps = [];
   if (hasSecretLeak && score > 55) {
     score = 55;
+    scoreCaps.push('Capped at 55: leaked secret detected in page or JS bundle.');
+  }
+  // v2（@duc-34 反馈）：缺 meta description + og 标签的页面不能拿高分，
+  // 占位页/空白页此前能到 79 分过于慷慨；双缺封顶 64，单缺封顶 74。
+  const metaMissing = checks.some((c) => c.id === 'meta_description' && c.status === 'fail');
+  const ogMissing = checks.some((c) => c.id === 'og_tags' && c.status === 'fail');
+  if (metaMissing && ogMissing && score > 64) {
+    score = 64;
+    scoreCaps.push('Capped at 64: missing both meta description and OpenGraph tags — social shares will look broken. Copy the head patch below to fix.');
+  } else if ((metaMissing || ogMissing) && score > 74) {
+    score = 74;
+    scoreCaps.push('Capped at 74: missing meta description or OpenGraph tags. Copy the head patch below to fix.');
   }
 
   let tier;
@@ -151,10 +164,11 @@ export function scoreAuditChecks(checks) {
     ...checks.filter((c) => c.status === 'fail'),
     ...checks.filter((c) => c.status === 'warn')
   ];
-  const topIssues = prioritized.slice(0, 3).map((c) => `${c.label}: ${c.detail}`);
+  const topIssues = [...scoreCaps, ...prioritized.map((c) => `${c.label}: ${c.detail}`)].slice(0, 3);
 
   return {
     score,
+    scoreCaps,
     tier,
     pillars,
     snippets,
